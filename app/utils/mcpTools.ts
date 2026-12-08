@@ -177,8 +177,8 @@ export const mcpToolGroups: ToolGroup[] = [
         name: 'list_suppliers',
         kind: 'read-only',
         description: {
-          en: "Lists the user's existing suppliers (id, name, VAT number).",
-          es: 'Lista los proveedores existentes del usuario (id, nombre, NIF).',
+          en: "Lists the user's existing suppliers (id, name, VAT number, country). A supplier outside Spain needs reverseCharge on add_expense.",
+          es: 'Lista los proveedores existentes del usuario (id, nombre, NIF, país). Un proveedor de fuera de España necesita reverseCharge en add_expense.',
         },
         params: [],
       },
@@ -205,8 +205,8 @@ export const mcpToolGroups: ToolGroup[] = [
         name: 'list_expenses',
         kind: 'read-only',
         description: {
-          en: "Lists the user's expenses for their default company, most recent first. Can filter by supplier or by year and quarter.",
-          es: 'Lista los gastos del usuario para su empresa predeterminada, del más reciente al más antiguo. Se puede filtrar por proveedor o por año y trimestre.',
+          en: "Lists the user's expenses for their default company, most recent first. Can filter by supplier or by year and quarter. Expenses from a supplier outside Spain also show their VAT treatment, or that it is pending review.",
+          es: 'Lista los gastos del usuario para su empresa predeterminada, del más reciente al más antiguo. Se puede filtrar por proveedor o por año y trimestre. Los gastos de un proveedor de fuera de España muestran también su tratamiento del IVA, o que está pendiente de revisar.',
         },
         params: [
           { name: 'supplierId', type: 'string', required: false, description: { en: 'Only show expenses from this supplier, from list_suppliers.', es: 'Muestra solo los gastos de este proveedor, obtenido de list_suppliers.' } },
@@ -218,13 +218,14 @@ export const mcpToolGroups: ToolGroup[] = [
         name: 'add_expense',
         kind: 'action',
         description: {
-          en: 'Creates a new expense. For a Social Security (TGSS) payment, use category SEGURIDAD_SOCIAL and leave supplierId, description, ivaRate and irpfRate unset — the tool auto-selects the TGSS supplier, forces IVA/IRPF to 0, and generates the description from documentDate.',
-          es: 'Crea un gasto nuevo. Para un pago a la Seguridad Social (TGSS), usa la categoría SEGURIDAD_SOCIAL y deja sin definir supplierId, description, ivaRate e irpfRate: la herramienta selecciona automáticamente el proveedor TGSS, fuerza el IVA/IRPF a 0 y genera la descripción a partir de documentDate.',
+          en: 'Creates a new expense. For a Social Security (TGSS) payment, use category SEGURIDAD_SOCIAL and leave supplierId, description, ivaRate and irpfRate unset: the tool auto-selects the TGSS supplier, forces IVA/IRPF to 0, and generates the description from documentDate. For a supplier outside Spain, the assistant proposes the VAT treatment (reverseCharge) and confirms it with the user; if they are not sure, it stays unset and the expense is left pending review.',
+          es: 'Crea un gasto nuevo. Para un pago a la Seguridad Social (TGSS), usa la categoría SEGURIDAD_SOCIAL y deja sin definir supplierId, description, ivaRate e irpfRate: la herramienta selecciona automáticamente el proveedor TGSS, fuerza el IVA/IRPF a 0 y genera la descripción a partir de documentDate. Para un proveedor de fuera de España, el asistente propone el tratamiento del IVA (reverseCharge) y lo confirma con el usuario; si no está seguro, se deja sin definir y el gasto queda pendiente de revisar.',
         },
         params: [
           { name: 'description', type: 'string', required: false, description: { en: 'What the expense was for. Auto-generated for category SEGURIDAD_SOCIAL.', es: 'Para qué fue el gasto. Se genera automáticamente para la categoría SEGURIDAD_SOCIAL.' } },
-          { name: 'baseAmount', type: 'number', required: true, description: { en: 'Expense amount before tax.', es: 'Importe del gasto antes de impuestos.' } },
-          { name: 'ivaRate', type: 'number', required: false, description: { en: 'IVA (VAT) rate as a percentage, e.g. 21.', es: 'Tipo de IVA en porcentaje, p. ej. 21.' } },
+          { name: 'baseAmount', type: 'number', required: true, description: { en: 'Expense amount before tax, as on the document.', es: 'Importe del gasto antes de impuestos, tal como aparece en el documento.' } },
+          { name: 'ivaRate', type: 'number', required: false, description: { en: 'IVA (VAT) rate as a percentage, e.g. 21. With FOREIGN_VAT, the foreign rate on the invoice: that VAT is added to the base and 0% is stored. With INTRA_EU_SERVICES, INTRA_EU_GOODS or OTHER, the Spanish rate the user self-charges (21 if omitted or 0).', es: 'Tipo de IVA en porcentaje, p. ej. 21. Con FOREIGN_VAT, el tipo extranjero de la factura: ese IVA se suma a la base y se guarda 0%. Con INTRA_EU_SERVICES, INTRA_EU_GOODS u OTHER, el tipo español que el usuario se autorrepercute (21 si se omite o es 0).' } },
+          { name: 'reverseCharge', type: '"NONE" | "FOREIGN_VAT" | "INTRA_EU_SERVICES" | "INTRA_EU_GOODS" | "OTHER"', required: false, description: { en: 'VAT treatment (reverse charge), only for a supplier outside Spain. Leave unset for a Spanish supplier, or when the user is not sure.', es: 'Tratamiento del IVA (inversión del sujeto pasivo), solo para un proveedor de fuera de España. Se deja sin definir para un proveedor español, o si el usuario no está seguro.' } },
           { name: 'irpfRate', type: 'number', required: false, description: { en: 'IRPF withholding rate as a percentage, e.g. 0 or 15.', es: 'Tipo de retención de IRPF en porcentaje, p. ej. 0 o 15.' } },
           { name: 'deductiblePercentage', type: 'number (0-100)', required: false, description: { en: 'Percentage of the expense that is tax-deductible. Defaults to 100.', es: 'Porcentaje del gasto que es deducible. Por defecto 100.' } },
           { name: 'category', type: 'enum', required: true, description: { en: 'Expense category, e.g. COMPRAS, SUMINISTROS, SEGURIDAD_SOCIAL.', es: 'Categoría del gasto, p. ej. COMPRAS, SUMINISTROS, SEGURIDAD_SOCIAL.' } },
@@ -246,6 +247,28 @@ export const mcpToolGroups: ToolGroup[] = [
           { name: 'expenseId', type: 'string', required: true, description: { en: 'Id of the expense to attach a file to, from add_expense or list_expenses.', es: 'Id del gasto al que adjuntar el archivo, obtenido de add_expense o list_expenses.' } },
         ],
       },
+      {
+        name: 'list_expenses_to_review',
+        kind: 'read-only',
+        description: {
+          en: 'Lists the expenses from a supplier outside Spain whose VAT treatment still needs the user, the same notices the Nitidez dashboard shows. For each expense it gives the answer Nitidez suggests and whether the 303 of its quarter is already filed.',
+          es: 'Lista los gastos de un proveedor de fuera de España cuyo tratamiento del IVA todavía necesita al usuario, los mismos avisos que muestra el panel de Nitidez. Para cada gasto indica la respuesta que sugiere Nitidez y si el 303 de su trimestre ya está presentado.',
+        },
+        params: [],
+      },
+      {
+        name: 'review_expense_vat',
+        kind: 'action',
+        description: {
+          en: 'Saves the VAT treatment of one or more expenses from a supplier outside Spain, like the «Revisar» dialog in Nitidez. All the given expenses get the same answer. The assistant proposes the answer and calls this only after the user confirms; Nitidez recomputes the IVA, IRPF and total.',
+          es: 'Guarda el tratamiento del IVA de uno o varios gastos de un proveedor de fuera de España, como el diálogo «Revisar» de Nitidez. Todos los gastos indicados reciben la misma respuesta. El asistente propone la respuesta y solo la guarda cuando el usuario confirma; Nitidez recalcula el IVA, el IRPF y el total.',
+        },
+        params: [
+          { name: 'expenseIds', type: 'string[] (1-50)', required: true, description: { en: 'Ids of the expenses to answer, from list_expenses_to_review or list_expenses.', es: 'Ids de los gastos a responder, obtenidos de list_expenses_to_review o list_expenses.' } },
+          { name: 'reverseCharge', type: '"NONE" | "FOREIGN_VAT" | "INTRA_EU_SERVICES" | "INTRA_EU_GOODS" | "OTHER" | "NOT_SURE"', required: true, description: { en: 'The answer. NOT_SURE leaves the expense pending review.', es: 'La respuesta. NOT_SURE deja el gasto pendiente de revisar.' } },
+          { name: 'ivaRate', type: 'number', required: false, description: { en: 'Only with INTRA_EU_SERVICES, INTRA_EU_GOODS or OTHER: the Spanish rate the user self-charges, almost always 21 (4 for books, newspapers and magazines). 21 is used if the expense has 0% and no rate is given.', es: 'Solo con INTRA_EU_SERVICES, INTRA_EU_GOODS u OTHER: el tipo español que el usuario se autorrepercute, casi siempre 21 (4 para libros, periódicos y revistas). Si el gasto tiene 0% y no se indica tipo, se usa 21.' } },
+        ],
+      },
     ],
   },
   {
@@ -255,8 +278,8 @@ export const mcpToolGroups: ToolGroup[] = [
         name: 'get_tax_insights',
         kind: 'read-only',
         description: {
-          en: "Summarizes the user's IVA (Modelo 303) and IRPF (Modelo 130) position for a given quarter, including how much is due or refundable. Defaults to the current quarter.",
-          es: 'Resume la situación de IVA (Modelo 303) e IRPF (Modelo 130) del usuario para un trimestre dado, incluyendo cuánto se debe o se puede compensar. Por defecto usa el trimestre actual.',
+          en: "Summarizes the user's IVA (Modelo 303) and IRPF (Modelo 130) position for a given quarter, including how much is due or refundable. The IVA includes the VAT self-charged on expenses from outside Spain. Defaults to the current quarter.",
+          es: 'Resume la situación de IVA (Modelo 303) e IRPF (Modelo 130) del usuario para un trimestre dado, incluyendo cuánto se debe o se puede compensar. El IVA incluye el autorrepercutido en gastos de fuera de España. Por defecto usa el trimestre actual.',
         },
         params: [
           { name: 'year', type: 'number', required: false, description: { en: 'Year, e.g. 2026. Defaults to the current year.', es: 'Año, p. ej. 2026. Por defecto el año actual.' } },

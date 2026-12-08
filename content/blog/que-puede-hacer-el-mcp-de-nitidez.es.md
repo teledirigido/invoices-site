@@ -39,6 +39,10 @@ Puedes pedir tus gastos, del más reciente al más antiguo, filtrados por provee
 
 Si quieres adjuntar un ticket o foto a un gasto, el asistente te da un enlace de subida de un solo uso que abres desde el móvil o el navegador para añadirlo, válido durante 5 minutos (`get_expense_attachment_upload_link`).
 
+Si un gasto es de un proveedor de fuera de España, Nitidez necesita saber cómo se trata su IVA. Al registrarlo, el asistente te propone la respuesta a partir del documento y te la confirma antes de guardarla. Si no estás seguro, el gasto queda pendiente de revisar, igual que en el panel.
+
+También puedes preguntar qué gastos tienes pendientes de revisar. El asistente te muestra los mismos avisos que ves en el panel, con la respuesta que sugiere Nitidez para cada gasto y si el trimestre ya está presentado (`list_expenses_to_review`). Después te ayuda a responderlos, uno a uno o varios a la vez, siempre con tu confirmación (`review_expense_vat`). Nitidez recalcula los importes y lo lleva al modelo que corresponde.
+
 ## Impuestos
 
 Puedes preguntar cuánto debes en un trimestre concreto y recibir un resumen de tu situación de IVA (Modelo 303) e IRPF (Modelo 130): cuánto debes, cuánto se compensa para trimestres futuros y si ya está pagado (`get_tax_insights`). Si no indicas trimestre, usa el actual, así que "cuánto debo este trimestre" simplemente funciona.

@@ -3,7 +3,7 @@ locale: en
 slug: what-can-the-nitidez-mcp-do
 title: 'What can the Nitidez MCP connector do? Every tool, explained'
 description: 'A full walkthrough of the Nitidez MCP server: every tool it exposes to Claude and ChatGPT, from listing invoices to checking your quarterly IVA and IRPF position.'
-summaryText: "Nitidez ships an MCP connector so you can manage your invoicing from Claude or ChatGPT. Here's what each of its 13 tools actually does."
+summaryText: "Nitidez ships an MCP connector so you can manage your invoicing from Claude or ChatGPT. Here's what each of its 17 tools actually does."
 dateTime: '2026-09-24T09:00:00Z'
 translationSlug: que-puede-hacer-el-mcp-de-nitidez
 categorySlugs: [using-nitidez]
@@ -39,6 +39,10 @@ You can ask for your expenses, most recent first, filtered by supplier or by yea
 
 If you want to attach a receipt or photo to an expense, the assistant gives you a one-time upload link you open on your phone or browser to add it, valid for 5 minutes (`get_expense_attachment_upload_link`).
 
+If an expense comes from a supplier outside Spain, Nitidez needs to know how its VAT is treated. When you log it, the assistant proposes the answer from the document and confirms it with you before saving. If you're not sure, the expense stays pending review, just like in the dashboard.
+
+You can also ask which expenses are pending review. The assistant shows you the same notices you see in the dashboard, with the answer Nitidez suggests for each expense and whether that quarter has already been filed (`list_expenses_to_review`). Then it helps you answer them, one at a time or several at once, always with your confirmation (`review_expense_vat`). Nitidez recalculates the amounts and places them in the right return.
+
 ## Taxes
 
 You can ask how much you owe for a given quarter, and get a summary of your IVA (Modelo 303) and IRPF (Modelo 130) position — how much you owe, how much carries forward as compensation, and whether it's already been paid (`get_tax_insights`). If you don't specify a quarter, it defaults to the current one, so "how much do I owe this quarter" just works.
@@ -55,7 +59,7 @@ For the technical details — endpoint, authentication, and the exact permission
 
 ## In Summary
 
-- The Nitidez MCP connector gives Claude and ChatGPT 13 tools to read and manage your invoicing data.
+- The Nitidez MCP connector gives Claude and ChatGPT 17 tools to read and manage your invoicing data.
 - Read-only tools let the assistant answer questions: which company is connected, your invoices, customers, suppliers, expenses, and tax position.
 - Action tools create or change data — new customers, suppliers, expenses, payment status updates, company registration — always with your confirmation.
 - A couple of tools hand you a direct link instead of acting for you (creating an invoice, uploading or downloading a file), because those flows are better done by you, in the real form.
